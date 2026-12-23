@@ -677,6 +677,7 @@ function attachDrag(handle){
   handle.addEventListener("pointerdown",function(e){
     var id=handle.getAttribute("data-handle"),loc=locate(id);if(!loc)return;
     e.preventDefault();
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     var row=handle.closest(".node"),box=$("outline"),line=$("dropLine");
     var startX=e.clientX,startY=e.clientY,origDepth=loc.depth;
     var banned=subtreeIds(loc.node,{});
@@ -738,7 +739,7 @@ function attachDrag(handle){
         var aLoc2=locate(anchor2.id);
         aLoc2.arr.splice(t.before?aLoc2.index:aLoc2.index+1,0,cur.node);
       }
-      save(true);focusNode(id);renderSidebar();
+      save(true);focusedId=id;renderOutline();renderSidebar();
     }
     handle.addEventListener("pointermove",onMove);
     handle.addEventListener("pointerup",onUp);
