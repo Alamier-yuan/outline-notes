@@ -1,2 +1,3 @@
-# outline-notes
-给muse用的ai权限仓库
+# 大纲笔记
+
+幕布式大纲笔记网页版。数据保存在浏览器本地，可导出 Markdown / JSON 备份。
