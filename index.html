@@ -886,11 +886,38 @@ $("fileInput").addEventListener("change",function(e){
             updatedAt:Date.now(),nodes:cleanNodes(d.nodes)};
         });
       }else added=[parseMarkdown(text,f.name)];
-      pushUndo();
-      state.docs=added.concat(state.docs);
-      state.activeId=added[0].id;focusedId=null;
-      save(false);closeSidebar();view="outline";renderAll();
-      toast("已导入 "+added.length+" 份文档",true);
+      var cur=doc(),loc=focusedId?locate(focusedId):null;
+      var nodeLabel=loc?String(loc.node.text||"（空）").split("\n")[0].slice(0,24):"";
+      function finish(msg){save(false);closeSidebar();view="outline";renderAll();toast(msg,true)}
+      function asNew(){
+        pushUndo();
+        state.docs=added.concat(state.docs);
+        state.activeId=added[0].id;focusedId=null;
+        finish("已导入 "+added.length+" 份文档");
+      }
+      function appendTo(target,label){
+        pushUndo();
+        added.forEach(function(d){
+          var wrap={id:uid(),text:d.title,children:d.nodes,collapsed:false};
+          target.push(wrap);
+        });
+        cur.updatedAt=Date.now();
+        finish("已导入到"+label);
+      }
+      openSheet("<h3>导入到哪里？</h3><p>"+esc(added.map(function(d){return d.title}).join("、"))+"</p>"+
+        sheetOption("new",ICONS.doc,"新建文档","像以前一样，单独成一份")+
+        sheetOption("end",ICONS.down,"当前文档末尾","加到「"+(cur.title||"无标题")+"」最后，标题作一级节点")+
+        (loc?sheetOption("node",ICONS.book,"选中节点下","加到「"+nodeLabel+"」的子级"):"")+
+        '<button type="button" class="sheet-cancel" id="importCancel">取消</button>');
+      $("importCancel").addEventListener("click",closeSheet);
+      $("sheetBody").querySelectorAll("[data-action]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var a=b.getAttribute("data-action");closeSheet();
+          if(a==="new")asNew();
+          else if(a==="end")appendTo(cur.nodes,"当前文档末尾");
+          else if(a==="node"&&loc){loc.node.collapsed=false;appendTo(loc.node.children,"选中节点下")}
+        });
+      });
     }catch(err){toast("这个文件读不了，请选备份 JSON 或 Markdown 文件")}
   };
   reader.readAsText(f);
